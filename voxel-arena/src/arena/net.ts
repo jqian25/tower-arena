@@ -46,6 +46,7 @@ type Handler = {
   onSurface?: (x: number, y: number, z: number) => void
   onFish?: (level: number, eaten: number, name: string, grew: boolean) => void
   onAshore?: (x: number, y: number, z: number, reason: string, allies: number) => void
+  onGig?: (item: string) => void
 }
 
 export const arena = {
@@ -169,6 +170,8 @@ export const arena = {
         this.handlers.onFish?.(msg.level, msg.eaten || 0, msg.name || '', !!msg.grew)
       } else if (msg.type === 'ashore' && typeof msg.x === 'number' && typeof msg.y === 'number' && typeof msg.z === 'number') {
         this.handlers.onAshore?.(msg.x, msg.y, msg.z, msg.reason || 'land', msg.allies || 0)
+      } else if (msg.type === 'gig' && typeof msg.item === 'string') {
+        this.handlers.onGig?.(msg.item)
       }
     })
   },

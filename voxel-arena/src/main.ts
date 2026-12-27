@@ -15,6 +15,7 @@ import { createHouses } from './world/interior'
 import { createAirport } from './world/airport'
 import { createFlight } from './world/flight'
 import { createSwim } from './world/swim'
+import { createExperiences } from './world/experiences'
 import { terrainHeight } from '../height.js'
 
 const core = new Core()
@@ -35,6 +36,7 @@ control.onJump = () => {
     control.jumpClimb = true
     return
   }
+  if (control.park) return
   combat.jumpIntoTrap = true
 }
 control.onReload = () => combat.reload()
@@ -76,10 +78,18 @@ const houses = createHouses(
   () => combat.inPit,
   () => combat.down
 )
+const gigs = createExperiences(
+  scene,
+  camera,
+  control,
+  groundAt,
+  text => combat.pushFeed(text),
+  () => combat.down
+)
 const ladderButton = document.querySelector<HTMLButtonElement>('#ladder')
 let ladderCaptured = false
 ladderButton?.addEventListener('pointerdown', event => {
-  if (houses.isInside()) return
+  if (houses.isInside() || control.park) return
   event.preventDefault()
   ladderCaptured = false
   try {
@@ -179,7 +189,7 @@ document.querySelector('#throw')?.addEventListener('click', () => combat.throwGr
 document.querySelector('#feed-pet')?.addEventListener('click', () => combat.tryFeed())
 document.querySelector('#drive')?.addEventListener('click', () => combat.tryDrive())
 document.querySelector('#ladder')?.addEventListener('click', () => {
-  if (!control.hold && !houses.isInside()) slide.press()
+  if (!control.hold && !houses.isInside() && !control.park) slide.press()
 })
 window.addEventListener('keydown', event => {
   if ((event.key === 'b' || event.key === 'B') && !event.repeat) pack.toggle()
@@ -208,6 +218,7 @@ let slideClock = performance.now()
   flight.update(dt)
   swim.update(dt)
   control.update()
+  gigs.update(dt)
   slide.update(dt)
   terrain.update()
   combat.update()

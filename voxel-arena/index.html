@@ -57,13 +57,13 @@
     </a>
     <div class="menu start">
       <h1 class="title">方块战场</h1>
-      <p class="blurb">爬完虫塔后来到大地图。南边码头，北边石环，东边沙漠，东北雪祠，西边林坛，出生点旁边还有瞭望塔。小地图蓝点「洞」是山洞，里面能挖金矿和钻石，卖掉就能买装备。狐狸喂饱以后，会带你去隐藏的回血泉水。海上有船可以开，也有鱿鱼。地上的黑洞要按「跳」才会掉进去。走到塔、港、墟、林、雪旁边可以进屋。西边有机场，可以开飞机。平板和手机用左下摇杆移动，滑动画面转向，右侧按钮开枪。</p>
+      <p class="blurb">爬完虫塔后来到大地图。南边码头，北边石环，东边沙漠，东北雪祠，西边林坛，出生点旁边还有瞭望塔。小地图蓝点「洞」是山洞，里面能挖金矿和钻石，卖掉就能买装备。狐狸喂饱以后，会带你去隐藏的回血泉水。海上有船可以开，也有鱿鱼。地上的黑洞要按「跳」才会掉进去。走到塔、港、墟、林、雪旁边可以进屋。西边有机场，可以开飞机。眼前能看见左右两只手，右手握枪。视距比以前更远。出生点东边有广场，能进障碍塔和小厂，旁边的石坪可以自己搭。平板和手机用左下摇杆移动，滑动画面转向，右侧按钮开枪。</p>
       <button id="play" class="button">开始对战</button>
       <button id="save" class="button">继续存档</button>
       <button id="setting" class="button">设置</button>
       <button id="feature" class="button">操作</button>
       <button id="exit" class="button">退出</button>
-      <footer class="footer">拼在一起的开源：方块地形 minecraft-threejs，天空和水面 three.js，背包 game-hud，瞄准镜 POLY ARENA，都是 MIT。小人是 KayKit Adventurers（CC0）。塔、磨坊、教堂、水井、木屋、风车是 KayKit Medieval Hexagon（CC0）。带路的狐狸来自 Khronos glTF 示例，模型 CC0，绑定和动画 CC-BY。船、鱿鱼和黑地洞是自己搭的模型。屋里的床、桌椅和灯是 KayKit Furniture Bits（CC0）。海里的鱼、水草和石头来自 Kenney Fish Pack（CC0）。</footer>
+      <footer class="footer">拼在一起的开源：方块地形 minecraft-threejs，天空和水面 three.js，背包 game-hud，瞄准镜 POLY ARENA，都是 MIT。小人是 KayKit Adventurers（CC0）。塔、磨坊、教堂、水井、木屋、风车是 KayKit Medieval Hexagon（CC0）。带路的狐狸来自 Khronos glTF 示例，模型 CC0，绑定和动画 CC-BY。船、鱿鱼和黑地洞是自己搭的模型。屋里的床、桌椅和灯是 KayKit Furniture Bits（CC0），靶场里也用这套家具。双手是按方块风格自己做的。广场上的障碍塔改自 obby-tower（MIT），末段间距每次不同，这个做法来自 Obbyverse（MIT）。小厂是按开源经营游戏「放一台机器就赚钱」改的方块厂。海里的鱼、水草和石头来自 Kenney Fish Pack（CC0）。</footer>
     </div>
 
     <div class="features hidden">
@@ -78,12 +78,13 @@
         <b>WASD</b> 移动，空格跳，Shift 潜行，Q 飞行<br />
         <b>E</b> 松开鼠标，F 全屏<br />
         <b>平板和手机</b> 左下摇杆移动，在画面上滑动转向。右侧：枪开枪，跳跳跃，弹换弹，换换枪，挖挖方块，放放方块，块换方块，停暂停。不需要锁定鼠标。<br />
-        <b>大地图</b> 小地图上的黄点是场景：塔、港、墟、沙、林、雪。蓝点「洞」是山洞。挖是按住挖再点方块。<br />
+        <b>大地图</b> 小地图上的黄点是场景：场、塔、港、墟、沙、林、雪。蓝点「洞」是山洞。挖是按住挖再点方块。<br />
         <b>矿和宠物</b> 金矿卖 18，钻石卖 40。饲料 20 钱，或一块金矿。靠近狐狸按「喂」或 F，跟着它走，泉水不在地图上，站进去会回血。<br />
         <b>车</b> 小地图「摩」是摩托车，速度 12.4；「车」是汽车，速度 8.2。走近汽车会提示「进入」，按「开」或 V 上去，再按一次会提示「退出」。车有血条，敌人会把车打坏。<br />
         <b>海和地洞</b> 北边的海岸会沉进海里，走过去就是水，可以上船。雾后面没有路，不会再走进一块空白的海。海上有鱿鱼。虫子比人慢。站在地上的黑洞里按「跳」才掉进黑地洞，伪人会追过来，杀光以后自动回到地面。<br />
         <b>滑梯</b> 右下角大按钮「爬梯」。按住就一直往上，没有顶，松手停。到任意高度按「跳」或空格，滑轨会转弯、侧倾，像过山车一样转回地面。商店里可以用钱换游侠、法师、蛮人。<br />
-        <b>进屋</b> 靠近瞭望塔、码头、石环、林坛、雪祠，按左上角「进屋」或 H。屋里摆着开源家具。走到南边门口，或再按「出门」。<br />
+        <b>进屋</b> 靠近靶场、瞭望塔、码头、石环、林坛、雪祠，按左上角「进屋」或 H。靶场是室内枪战房，桌椅是 KayKit 的开源家具，北墙有靶。走到南边门口，或再按「出门」。<br />
+        <b>广场</b> 小地图「场」在出生点东边。靠近障碍塔按「进塔」或 U，绿色台会记住位置，掉下去回到那里，爬到顶钱 +36。旁边小厂按「进厂」，先买漏斗，再买传送带，熔炉会让每块方块更值钱。西边搭建坪用原来的「放」摆方块。<br />
         <b>商店</b> 左上角「店」，或点屏幕上方的钱袋。地上亮金色的是金币。金矿、钻石在洞里挖，可以卖掉，金矿也能直接买东西。背心、弹匣、稳镜买一次就一直有效。<br />
         <b>飞机</b> 小地图「机」是机场。靠近飞机会提示进入，按「开」上去，再按一次提示退出。按住前进加速，再按「起飞」或「跳」，速度会变得很快。抬头爬升，低头下降。仪表显示高度、速度、航向和升降。按「降落」会收油门下降，贴近地面就着陆。<br />
         <b>变鱼</b> 不坐船，在海上按「跳」就会变成鱼。自己的等级在画面上方，别的鱼头上和左上角小地图也标着等级，红色的比你大。只能吃不比你大的鱼，吃多了会升级变大。按「上岸」，或游到岸边，吃掉几条就增加几个队友，一次最多 12 个。被更大的鱼吃掉会自动上岸，已经吃到的鱼仍会变成队友。<br />
@@ -92,13 +93,13 @@
     </div>
 
     <div class="settings hidden">
-      <p id="distance">Render Distance: 5</p>
+      <p id="distance">Render Distance: 6</p>
       <input
         type="range"
         id="distance-input"
         min="1"
         max="8"
-        value="5"
+        value="6"
         step="1"
       />
 
@@ -132,6 +133,7 @@
       <button id="takeoff" type="button" hidden>起飞</button>
       <button id="ashore" type="button" hidden>上岸</button>
       <button id="enter-house" type="button" hidden>进屋</button>
+      <button id="gig" type="button" hidden>体验</button>
       <p id="ride-hint"></p>
     </div>
     <button id="purse" type="button" hidden>钱 0  金 0  钻 0</button>

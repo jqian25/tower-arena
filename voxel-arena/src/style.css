@@ -452,7 +452,7 @@ canvas {
 }
 #sides, #ride-hint { flex: 1 0 100%; margin: 0; }
 #sides { font-size: 14px; text-shadow: 0 1px 0 #000; }
-#throw, #feed-pet, #drive, #shop-open, #takeoff, #ashore, #enter-house { margin: 0; min-height: 36px; padding: 0 0.7rem; border-radius: 999px; background: #2f6b28; color: #f3ffe9; border: 2px solid #d7f3c8; pointer-events: auto; }
+#throw, #feed-pet, #drive, #shop-open, #takeoff, #ashore, #enter-house, #gig { margin: 0; min-height: 36px; padding: 0 0.7rem; border-radius: 999px; background: #2f6b28; color: #f3ffe9; border: 2px solid #d7f3c8; pointer-events: auto; }
 #shop-open { background: #c4922a; color: #2a160e; }
 #takeoff { background: #2f6fbe; }
 #takeoff[hidden], #ashore[hidden], #fish-hud[hidden] { display: none !important; }
@@ -465,6 +465,8 @@ canvas {
 #flt-line { position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #f4fbff; }
 #flt-hint { margin: 0.25rem 0 0; font-size: 0.82rem; text-align: center; }
 #enter-house { background: #8a5a32; }
+#gig { background: #5c221c; }
+#gig[hidden] { display: none !important; }
 #ride-hint { display: block; max-width: 10.5rem; margin: 0.35rem 0 0; color: #ffe7a0; font-size: 13px; font-weight: 800; line-height: 1.35; text-shadow: 0 1px 0 #000; }
 #enter-house[hidden] { display: none !important; }
 #feed-pet { background: #8a5a32; }

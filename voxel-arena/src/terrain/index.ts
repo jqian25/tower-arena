@@ -60,7 +60,7 @@ export default class Terrain {
   // core properties
   scene: THREE.Scene
   camera: THREE.PerspectiveCamera
-  distance = 5
+  distance = 6
   generating = false
   queued = false
   chunkSize = 24

@@ -1118,6 +1118,59 @@ wss.on('connection', socket => {
       player.vehicle = ride.id
       ride.yaw = player.yaw || ride.yaw
       send(socket, { type: 'drive', id: ride.id, kind: ride.kind, speed: ride.speed, name: ride.name })
+    } else if (msg.type === 'gig') {
+      const now = Date.now()
+      if (!player.factory) player.factory = { dropper: false, belt: false, furnace: false, last: 0, window: 0, count: 0 }
+      const factory = player.factory
+      const priceOf = { dropper: 20, belt: 28, furnace: 36 }
+      if (msg.kind === 'buy') {
+        const item = msg.item
+        if (item !== 'dropper' && item !== 'belt' && item !== 'furnace') return
+        if (factory[item]) return
+        if (item === 'belt' && !factory.dropper) {
+          send(socket, { type: 'feed', text: '先买漏斗，方块才有得掉' })
+          return
+        }
+        if (item === 'furnace' && !factory.belt) {
+          send(socket, { type: 'feed', text: '先买传送带，方块才进得了炉' })
+          return
+        }
+        if (player.money < priceOf[item]) {
+          send(socket, { type: 'feed', text: '钱不够买这台机器' })
+          return
+        }
+        player.money -= priceOf[item]
+        factory[item] = true
+        send(socket, walletOf(player, { item }))
+        send(socket, { type: 'gig', item })
+        send(socket, { type: 'feed', text: item === 'dropper' ? '漏斗装上了' : item === 'belt' ? '传送带转起来了' : '熔炉点着了，掉落变贵' })
+        return
+      }
+      if (msg.kind === 'drop') {
+        if (!factory.dropper || !factory.belt) return
+        if (!factory.window || now - factory.window > 60000) {
+          factory.window = now
+          factory.count = 0
+        }
+        if (factory.count >= 36) return
+        if (now - factory.last < 680) return
+        factory.last = now
+        factory.count += 1
+        const gain = factory.furnace ? 2 : 1
+        player.money += gain
+        send(socket, walletOf(player, { item: 'drop' }))
+        return
+      }
+      if (msg.kind === 'obby') {
+        if (now - (player.obbyAt || 0) < 40000) {
+          send(socket, { type: 'feed', text: '这趟奖励领过了，过一会儿再爬' })
+          return
+        }
+        player.obbyAt = now
+        player.money += 36
+        send(socket, walletOf(player, { item: 'obby' }))
+        send(socket, { type: 'feed', text: '爬完障碍塔，钱 +36' })
+      }
     } else if (msg.type === 'shot') shoot(player, msg)
     else if (msg.type === 'grenade') explode(player, msg)
     else if (msg.type === 'gear') player.vest = !!msg.vest

@@ -20,17 +20,34 @@ type Piece = {
 
 type Shell = { wall: string; floor: string; ceil: string }
 
-const HOUSES = ['tower', 'harbor', 'ruins', 'grove', 'snow']
+const HOUSES = ['range', 'tower', 'harbor', 'ruins', 'grove', 'snow']
+const ROOM = { halfX: 4.6, halfZ: 3.7 }
+const roomSize: Record<string, { halfX: number; halfZ: number }> = {
+  range: { halfX: 6.4, halfZ: 10.2 }
+}
+
+function sizeOf(id: string) {
+  return roomSize[id] || ROOM
+}
 
 const shells: Record<string, Shell> = {
   tower: { wall: '#c4b49a', floor: '#8d6a45', ceil: '#efe6d6' },
   harbor: { wall: '#d9d3c6', floor: '#6d5644', ceil: '#f4efe6' },
   ruins: { wall: '#b7b1a8', floor: '#5c564e', ceil: '#d9d3c8' },
   grove: { wall: '#e6d7c3', floor: '#a56b45', ceil: '#f7f1e6' },
-  snow: { wall: '#e7eef2', floor: '#8a7560', ceil: '#f7fbff' }
+  snow: { wall: '#e7eef2', floor: '#8a7560', ceil: '#f7fbff' },
+  range: { wall: '#2c3036', floor: '#3a2418', ceil: '#141618' }
 }
 
 const layouts: Record<string, Piece[]> = {
+  range: [
+    { file: 'table_medium', x: -3.3, z: -3.4, rot: 0, size: 0.72, fit: 'tall' },
+    { file: 'table_medium', x: 3.3, z: -3.4, rot: 0, size: 0.72, fit: 'tall' },
+    { file: 'chair_A', x: -3.3, z: -1.9, rot: Math.PI, size: 0.9, fit: 'tall' },
+    { file: 'chair_B', x: 3.3, z: -1.9, rot: Math.PI, size: 0.9, fit: 'tall' },
+    { file: 'lamp_standing', x: -5.2, z: -6.6, rot: 0, size: 1.5, fit: 'tall' },
+    { file: 'lamp_standing', x: 5.2, z: -6.6, rot: 0, size: 1.5, fit: 'tall' }
+  ],
   tower: [
     { file: 'table_small', x: 0.2, z: -1.1, rot: 0.2, size: 0.62, fit: 'tall' },
     { file: 'chair_stool', x: 0.15, z: 0.35, rot: Math.PI, size: 0.58, fit: 'tall' },
@@ -73,8 +90,8 @@ const layouts: Record<string, Piece[]> = {
   ]
 }
 
-const HALF_X = 4.6
-const HALF_Z = 3.7
+const HALF_X = ROOM.halfX
+const HALF_Z = ROOM.halfZ
 
 function filesInUse() {
   const names = new Set<string>()
@@ -90,34 +107,59 @@ function setShown(group: THREE.Group, shown: boolean) {
   })
 }
 
-function buildShell(group: THREE.Group, paint: Shell) {
+function addTargets(group: THREE.Group, halfX: number, halfZ: number) {
+  const boardMat = new THREE.MeshStandardMaterial({ color: '#1a1c1e', roughness: 0.82 })
+  const ringMat = new THREE.MeshStandardMaterial({ color: '#7a2218', roughness: 0.6 })
+  const bullMat = new THREE.MeshStandardMaterial({ color: '#c4a07a', roughness: 0.55 })
+  const coverMat = new THREE.MeshStandardMaterial({ color: '#4e5258', roughness: 0.9 })
+  for (let i = 0; i < 4; i++) {
+    const x = -halfX + 1.8 + i * ((halfX * 2 - 3.6) / 3)
+    const z = -halfZ + 1.15
+    const board = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.55, 0.08), boardMat)
+    board.position.set(x, 1.35, z)
+    const ring = new THREE.Mesh(new THREE.CircleGeometry(0.4, 16), ringMat)
+    ring.position.set(x, 1.4, z + 0.05)
+    const bull = new THREE.Mesh(new THREE.CircleGeometry(0.14, 12), bullMat)
+    bull.position.set(x, 1.4, z + 0.07)
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.05, 0.12), boardMat)
+    post.position.set(x, 0.42, z)
+    group.add(board, ring, bull, post)
+  }
+  for (const [x, z] of [[-halfX + 1.4, 2.2], [halfX - 1.4, 2.2], [-2.1, -1.4], [2.3, -0.6]] as const) {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.05, 0.9), coverMat)
+    box.position.set(x, 0.52, z)
+    group.add(box)
+  }
+}
+
+function buildShell(group: THREE.Group, paint: Shell, halfX = HALF_X, halfZ = HALF_Z) {
   const wall = new THREE.MeshStandardMaterial({ color: paint.wall, roughness: 0.92 })
   const floorMat = new THREE.MeshStandardMaterial({ color: paint.floor, roughness: 0.84 })
   const ceilMat = new THREE.MeshStandardMaterial({ color: paint.ceil, roughness: 0.95 })
   const wood = new THREE.MeshStandardMaterial({ color: '#7a5233', roughness: 0.78 })
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(HALF_X * 2 + 0.5, 0.18, HALF_Z * 2 + 0.5), floorMat)
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(halfX * 2 + 0.5, 0.18, halfZ * 2 + 0.5), floorMat)
   floor.position.y = -0.09
-  const ceiling = new THREE.Mesh(new THREE.BoxGeometry(HALF_X * 2 + 0.5, 0.16, HALF_Z * 2 + 0.5), ceilMat)
+  const ceiling = new THREE.Mesh(new THREE.BoxGeometry(halfX * 2 + 0.5, 0.16, halfZ * 2 + 0.5), ceilMat)
   ceiling.position.y = 3.25
-  const west = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.2, HALF_Z * 2 + 0.4), wall)
-  west.position.set(-HALF_X - 0.05, 1.6, 0)
+  const west = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.2, halfZ * 2 + 0.4), wall)
+  west.position.set(-halfX - 0.05, 1.6, 0)
   const east = west.clone()
-  east.position.x = HALF_X + 0.05
-  const north = new THREE.Mesh(new THREE.BoxGeometry(HALF_X * 2 + 0.7, 3.2, 0.22), wall)
-  north.position.set(0, 1.6, -HALF_Z - 0.05)
-  const southWidth = HALF_X - 0.95
+  east.position.x = halfX + 0.05
+  const north = new THREE.Mesh(new THREE.BoxGeometry(halfX * 2 + 0.7, 3.2, 0.22), wall)
+  north.position.set(0, 1.6, -halfZ - 0.05)
+  const southWidth = halfX - 0.95
   const southLeft = new THREE.Mesh(new THREE.BoxGeometry(southWidth, 3.2, 0.22), wall)
-  southLeft.position.set(-(0.95 + southWidth / 2), 1.6, HALF_Z + 0.05)
+  southLeft.position.set(-(0.95 + southWidth / 2), 1.6, halfZ + 0.05)
   const southRight = southLeft.clone()
   southRight.position.x = 0.95 + southWidth / 2
   const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.85, 0.22), wall)
-  lintel.position.set(0, 2.78, HALF_Z + 0.05)
+  lintel.position.set(0, 2.78, halfZ + 0.05)
   for (const x of [-0.95, 0.95]) {
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.35, 0.16), wood)
-    post.position.set(x, 1.15, HALF_Z + 0.12)
+    post.position.set(x, 1.15, halfZ + 0.12)
     group.add(post)
   }
-  const light = new THREE.PointLight('#ffd2a2', 1.45, 14, 2)
+  const light = new THREE.PointLight('#ffd2a2', 1.55, Math.max(14, halfZ * 2.4), 2)
   light.position.set(0, 2.45, -0.3)
   group.add(floor, ceiling, west, east, north, southLeft, southRight, lintel, light)
 }
@@ -160,7 +202,9 @@ export function createHouses(
     const paint = shells[id]
     if (!mark || !paint) continue
     const group = new THREE.Group()
-    buildShell(group, paint)
+    const size = sizeOf(id)
+    buildShell(group, paint, size.halfX, size.halfZ)
+    if (id === 'range') addTargets(group, size.halfX, size.halfZ)
     setShown(group, false)
     group.position.set(mark.x, ground(mark.x, mark.z) + 0.35, mark.z)
     scene.add(group)
@@ -199,11 +243,12 @@ export function createHouses(
 
   const nearest = () => {
     let best: (typeof landmarks)[number] | null = null
-    let dist = 9
+    let dist = 1e9
     for (const mark of landmarks) {
       if (!rooms.has(mark.id)) continue
       const gap = Math.hypot(camera.position.x - mark.x, camera.position.z - mark.z)
-      if (gap < dist) {
+      const limit = sizeOf(mark.id).halfZ + 3.4
+      if (gap < limit && gap < dist) {
         dist = gap
         best = mark
       }
@@ -228,7 +273,7 @@ export function createHouses(
     const shell = landmarkModels.get(id)
     if (shell) shell.visible = true
     if (mark) {
-      const z = mark.z + HALF_Z + 2.6
+      const z = mark.z + sizeOf(id).halfZ + 2.6
       camera.position.set(mark.x, ground(mark.x, z) + 2.15, z)
       control.velocity.set(0, 0, 0)
     }
@@ -259,13 +304,14 @@ export function createHouses(
     setShown(group, true)
     const shell = landmarkModels.get(id)
     if (shell) shell.visible = false
+    const size = sizeOf(id)
     current = id
     control.room = {
       x: mark.x,
       z: mark.z,
       y: floor + 1.62,
-      halfX: HALF_X - 0.28,
-      halfZ: HALF_Z,
+      halfX: size.halfX - 0.28,
+      halfZ: size.halfZ,
       door: 0.92
     }
     control.onLeaveRoom = () => leave()
@@ -277,10 +323,14 @@ export function createHouses(
       button.textContent = '出门'
     }
     arena.send({ type: 'indoors', on: true })
-    note(`走进${mark.name}。走到南边门口，或再按「出门」。`)
+    note(id === 'range' ? '走进靶场。北墙是靶，南边门口出去。' : `走进${mark.name}。走到南边门口，或再按「出门」。`)
   }
 
   const press = () => {
+    if (control.park) {
+      note('先离开广场上的体验')
+      return
+    }
     if (document.querySelector('.menu') && !document.querySelector('.menu')?.classList.contains('hidden')) return
     if (current) {
       leave()
@@ -288,7 +338,7 @@ export function createHouses(
     }
     const mark = nearest()
     if (!mark) {
-      note('靠近塔、港、墟、林或雪再进屋')
+      note('靠近靶场、塔、港、墟、林或雪再进屋')
       return
     }
     enter(mark.id)
@@ -305,7 +355,7 @@ export function createHouses(
       if (current) {
         const room = rooms.get(current)
         for (const child of scene.children) {
-          if (child === room) continue
+          if (child === room || child === camera) continue
           const light = child as THREE.Light
           if (light.isLight || !child.visible) continue
           child.userData.houseHidden = true

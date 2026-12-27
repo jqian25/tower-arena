@@ -280,7 +280,7 @@ export function createSwim(
     }
     veiled = true
     for (const child of scene.children) {
-      if (child === reef || child === rig || child === selfFish) continue
+      if (child === reef || child === rig || child === selfFish || child === camera) continue
       if (child.userData.shape === 'fish') continue
       if ((child as THREE.Light).isLight) continue
       if (!child.visible) continue
@@ -294,7 +294,7 @@ export function createSwim(
     update(dt: number) {
       const playing = !!document.querySelector('.menu')?.classList.contains('hidden')
       if (playing && !seated && typeof arena.seed === 'number') seat()
-      if (!control.swimming && control.justJumped && !control.ride && !control.flying && !control.room && !blocked()) {
+      if (!control.swimming && control.justJumped && !control.ride && !control.flying && !control.room && !control.park && !blocked()) {
         const floor = ground(camera.position.x, camera.position.z)
         if (floor < SEA - 0.2) enter()
       }

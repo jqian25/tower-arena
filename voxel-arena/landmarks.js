@@ -1,4 +1,6 @@
 export const landmarks = [
+  { id: 'plaza', name: '广场', mark: '场', x: 32, z: -22 },
+  { id: 'range', name: '靶场', mark: '靶', x: -48, z: 22 },
   { id: 'tower', name: '瞭望塔', mark: '塔', x: 48, z: 56 },
   { id: 'harbor', name: '码头', mark: '港', x: 6, z: 198 },
   { id: 'ruins', name: '石环', mark: '墟', x: 4, z: -198 },

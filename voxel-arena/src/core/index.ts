@@ -125,11 +125,12 @@ export default class Core {
     this.camera.position.set(8, 50, 8)
 
     this.camera.lookAt(100, 30, 100)
+    this.scene.add(this.camera)
   }
 
   initScene = () => {
     this.scene = new THREE.Scene()
-    this.scene.fog = new THREE.Fog(0x8ec8ea, 46, 108)
+    this.scene.fog = new THREE.Fog(0x8ec8ea, 52, 132)
     this.scene.background = new THREE.Color(0x7eb7e6)
     const dome = new Sky()
     dome.scale.setScalar(900)

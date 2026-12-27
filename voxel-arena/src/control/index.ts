@@ -60,6 +60,7 @@ export default class Control {
   jumpClimb = false
   justJumped = false
   swimming = false
+  park = false
   room: { x: number; z: number; y: number; halfX: number; halfZ: number; door: number } | null = null
   onLeaveRoom: (() => void) | null = null
   onJump: (() => void) | null = null
@@ -779,7 +780,7 @@ export default class Control {
 
   update = () => {
     this.p1 = performance.now()
-    if (this.hold) {
+    if (this.hold || this.park) {
       this.p2 = this.p1
       return
     }

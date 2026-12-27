@@ -92,6 +92,9 @@ export default class Combat {
   down = false
   downT = 0
   viewmodel: THREE.Group
+  leftArm!: THREE.Group
+  rightArm!: THREE.Group
+  armSwing = 0
   flash: THREE.PointLight
 
   constructor(scene: THREE.Scene, camera: THREE.PerspectiveCamera, terrain: Terrain, control: Control) {
@@ -193,17 +196,44 @@ export default class Combat {
   }
 
   makeViewmodel() {
-    const group = new THREE.Group()
+    const hands = new THREE.Group()
+    const sleeve = new THREE.MeshStandardMaterial({ color: '#1e5a2a', roughness: 0.88 })
+    const skin = new THREE.MeshStandardMaterial({ color: '#c4a07a', roughness: 0.74 })
     const metal = new THREE.MeshStandardMaterial({ color: '#2c3138', roughness: 0.4, metalness: 0.45 })
-    const wood = new THREE.MeshStandardMaterial({ color: '#8a5a32', roughness: 0.8 })
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.62), metal)
-    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, 0.1), wood)
-    grip.position.set(0, -0.12, 0.12)
-    const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.28), metal)
-    barrel.position.set(0, 0.04, -0.4)
-    group.add(body, grip, barrel)
-    group.position.set(0.28, -0.28, -0.55)
-    return group
+    const wood = new THREE.MeshStandardMaterial({ color: '#5c221c', roughness: 0.8 })
+    const makeArm = (side: number) => {
+      const arm = new THREE.Group()
+      const upper = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.36, 0.2), sleeve)
+      upper.position.y = 0.02
+      const fist = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.24), skin)
+      fist.position.set(0, -0.2, -0.14)
+      const thumb = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.12), skin)
+      thumb.position.set(side * 0.12, -0.14, -0.2)
+      arm.add(upper, fist, thumb)
+      arm.position.set(side * 0.36, -0.18, -0.5)
+      arm.rotation.x = side > 0 ? 0.28 : 0.42
+      arm.rotation.z = side * -0.12
+      arm.userData.restX = arm.rotation.x
+      return arm
+    }
+    this.leftArm = makeArm(-1)
+    this.rightArm = makeArm(1)
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.5), metal)
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.16, 0.08), wood)
+    grip.position.set(0, -0.1, 0.08)
+    const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.045, 0.26), metal)
+    barrel.position.set(0, 0.03, -0.32)
+    const gun = new THREE.Group()
+    gun.add(body, grip, barrel)
+    gun.position.set(0.02, -0.18, -0.22)
+    this.rightArm.add(gun)
+    hands.add(this.leftArm, this.rightArm)
+    hands.position.set(0, -0.02, -0.08)
+    hands.frustumCulled = false
+    hands.traverse(obj => {
+      obj.frustumCulled = false
+    })
+    return hands
   }
 
   tagFigure(group: THREE.Group, state: FighterState, barColor: string, barY: number) {
@@ -393,7 +423,7 @@ export default class Combat {
     for (const figure of this.figures.values()) keep.add(figure)
     for (const tracer of this.tracers) keep.add(tracer.mesh)
     for (const child of this.scene.children) {
-      if (keep.has(child)) continue
+      if (keep.has(child) || child === this.camera) continue
       if ((child as THREE.Light).isLight) continue
       if (child.visible) {
         child.userData.pitHidden = true
@@ -767,7 +797,8 @@ export default class Combat {
     }
     this.cool = gun.delay
     this.flash.intensity = 6
-    this.viewmodel.position.z = -0.42
+    this.viewmodel.position.z = -0.2
+    this.armSwing = 1
     this.muzzleEl?.classList.remove('go')
     void this.muzzleEl?.offsetWidth
     this.muzzleEl?.classList.add('go')
@@ -1403,9 +1434,14 @@ export default class Combat {
     const dt = 1 / 60
     this.cool = Math.max(0, this.cool - dt)
     this.flash.intensity = Math.max(0, this.flash.intensity - dt * 28)
-    this.viewmodel.position.z += (-0.55 - this.viewmodel.position.z) * 0.2
+    this.viewmodel.position.z += (-0.08 - this.viewmodel.position.z) * 0.2
+    this.armSwing = Math.max(0, this.armSwing - dt * 5.5)
+    const moving = Math.abs(this.control.velocity.x) > 0.25 || Math.abs(this.control.velocity.z) > 0.25
+    const step = moving ? Math.sin(performance.now() / 150) : 0
+    if (this.leftArm) this.leftArm.rotation.x = Number(this.leftArm.userData.restX) + step * 0.38
+    if (this.rightArm) this.rightArm.rotation.x = Number(this.rightArm.userData.restX) - step * 0.3 - this.armSwing * 0.75
     if (this.control.firing && this.gun().auto) this.tryFire(true)
-    this.viewmodel.visible = !this.control.hold && !this.control.flying && !this.control.swimming
+    this.viewmodel.visible = !this.control.hold && !this.control.flying && !this.control.swimming && !this.scoped
     this.syncPickups()
     this.syncVehicles()
     this.syncTraps()
